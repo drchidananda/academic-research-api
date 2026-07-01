@@ -1,0 +1,16 @@
+# Run the test suite against a real, disposable Postgres instance:
+#
+#   docker compose -f docker-compose.yml -f docker-compose.test.yml run --rm app \
+#     pytest
+#
+# This overrides the app service's command/entrypoint so migrations aren't
+# required (tests build their own schema via SQLAlchemy metadata, see
+# tests/conftest.py) and points TEST_DATABASE_URL at the same "db" service
+# used for local dev. Every test runs inside a rolled-back transaction, so
+# it's safe to reuse the dev database rather than provisioning a second one.
+services:
+  app:
+    entrypoint: []
+    command: ["pytest"]
+    environment:
+      TEST_DATABASE_URL: postgresql+psycopg2://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@db:5432/${POSTGRES_DB:-academic_research}
